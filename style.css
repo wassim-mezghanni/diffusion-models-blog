@@ -1,0 +1,308 @@
+/* ============================================================
+   Design tokens (tier 1 literals -> tier 2 semantic).
+   light-dark() lets one token set serve both color schemes.
+   ============================================================ */
+:root {
+  color-scheme: light dark;
+
+  /* tier 1: literals */
+  --indigo: #4f46e5;
+  --indigo-bright: #818cf8;
+  --amber: #b45309;
+  --amber-bright: #fbbf24;
+
+  /* tier 2: semantic, resolved per color scheme */
+  --fg: light-dark(#1a1a1a, #e8e8ea);
+  --muted: light-dark(#6b7280, #9ca3af);
+  --accent: light-dark(var(--indigo), var(--indigo-bright));
+  --bg: light-dark(#ffffff, #121217);
+  --panel: light-dark(#f7f7fb, #1c1c24);
+  --border: light-dark(#e5e7eb, #2e2e3a);
+  --draft: light-dark(var(--amber), var(--amber-bright));
+  --draft-bg: light-dark(#fffbeb, #2a2410);
+
+  --maxw: 720px;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--fg);
+  background: var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.65;
+  font-size: 1.125rem;
+}
+
+.post {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: 3rem 1.25rem 6rem;
+}
+
+.post-header { margin-block-end: 2.5rem; }
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 0 0 0.5rem;
+}
+
+h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 0.75rem; }
+h2 { font-size: 1.4rem; margin: 2.5rem 0 0.75rem; }
+
+.byline { color: var(--muted); margin: 0.25rem 0; }
+
+.word-count-note {
+  font-size: 0.85rem;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  display: inline-block;
+}
+
+/* Draft placeholders — remove this rule once sections are written. */
+.draft {
+  background: var(--draft-bg);
+  border-inline-start: 3px solid var(--draft);
+  color: var(--draft);
+  padding: 0.75rem 1rem;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.95rem;
+}
+
+/* ============================================================
+   Interactive playground
+   ============================================================ */
+.playground {
+  margin: 2rem 0;
+  padding: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 480px) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.playground figcaption {
+  grid-column: 1 / -1;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-block-end: 0.25rem;
+}
+
+.demo-canvas-wrap {
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  line-height: 0;
+}
+
+#diffusion-canvas {
+  inline-size: 100%;
+  block-size: auto;
+  display: block;
+  /* keep pixels crisp when scaled up from the small source grid */
+  image-rendering: pixelated;
+}
+
+/* Reverse demo draws vector points, so it uses a light panel background
+   and smooth (non-pixelated) rendering instead of the black image canvas. */
+.demo-canvas-wrap.light-canvas { background: var(--bg); }
+
+#reverse-canvas {
+  inline-size: 100%;
+  block-size: auto;
+  display: block;
+}
+
+.demo-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.demo-controls label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.demo-controls select {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.demo-readout {
+  font-weight: 400;
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--fg);
+  margin-block-start: 0.5rem;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+#reset-btn,
+#rev-play-btn,
+#rev-reset-btn {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--accent);
+  background: var(--bg);
+  color: var(--accent);
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+  margin-block-start: 0.5rem;
+}
+#reset-btn:hover:not(:disabled),
+#rev-play-btn:hover:not(:disabled),
+#rev-reset-btn:hover:not(:disabled) { background: var(--accent); color: var(--bg); }
+#reset-btn:focus-visible,
+#rev-play-btn:focus-visible,
+#rev-reset-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ============================================================
+   Native range slider, styled per the brand-consistent-range
+   guide: reset appearance, style WebKit + Firefox pseudo-elements
+   in SEPARATE rule blocks, center the WebKit thumb manually, keep
+   a visible :focus-visible ring. --control-value is synced in JS
+   so the WebKit fill renders (no ::-webkit progress pseudo-element).
+   ============================================================ */
+input[type="range"] {
+  --slider-track-size: 0.5rem;
+  --slider-thumb-size: 1.25rem;
+  --slider-track-color: var(--border);
+  --slider-fill-color: var(--accent);
+  --slider-thumb-color: var(--slider-fill-color);
+
+  --attr-min: 0;
+  --attr-max: 1000;
+  --control-value: 0;
+  --slider-progress: calc(
+    progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+  );
+
+  appearance: none;
+  inline-size: 100%;
+  block-size: 2.5rem; /* generous touch target */
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* progress() is Newly available (2026); fall back to calc() elsewhere. */
+@supports not (width: progress(1, 0, 100)) {
+  input[type="range"] {
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) /
+      (var(--attr-max) - var(--attr-min)) * 100%
+    );
+  }
+}
+
+/* WebKit / Blink */
+input[type="range"]::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc(
+    (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+  );
+  border: 0;
+  border-radius: 50%;
+  background: var(--slider-thumb-color);
+}
+
+/* Firefox — must be a SEPARATE block, not comma-joined with WebKit. */
+input[type="range"]::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: 999px;
+  background: var(--slider-track-color);
+}
+input[type="range"]::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: 999px;
+  background: var(--slider-fill-color);
+}
+input[type="range"]::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 0;
+  border-radius: 50%;
+  background: var(--slider-thumb-color);
+}
+
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--slider-fill-color);
+  outline-offset: 4px;
+}
+
+#references ol { padding-inline-start: 1.25rem; }
+#references li {
+  margin-block-end: 0.35rem;
+  font-size: 0.95rem;
+  scroll-margin-block-start: 2rem;
+  border-radius: 4px;
+}
+#references li:target { background: var(--draft-bg); }
+
+/* In-text citation markers, e.g. [1], linking to the reference list. */
+.cite {
+  font-size: 0.7em;
+  line-height: 0;
+  margin-inline-start: 0.1em;
+}
+.cite a { color: var(--accent); text-decoration: none; }
+.cite a:hover { text-decoration: underline; }
+.cite a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ============================================================
+   Responsive: stack the playground on narrow screens.
+   ============================================================ */
+@media (max-width: 680px) {
+  body { font-size: 1.0625rem; }
+  .playground { grid-template-columns: 1fr; }
+}
